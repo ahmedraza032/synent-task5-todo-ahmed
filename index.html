@@ -42,6 +42,13 @@
       <section class="card list-panel" aria-label="Task list">
         <div class="list-header">
           <h2>Tasks</h2>
+        </div>
+        <div class="toolbar" aria-label="Task filters and actions">
+          <div class="filters" role="tablist" aria-label="Task filters">
+            <button class="filter-button is-active" type="button" data-filter="all">All</button>
+            <button class="filter-button" type="button" data-filter="active">Active</button>
+            <button class="filter-button" type="button" data-filter="completed">Completed</button>
+          </div>
           <button id="clear-completed" type="button">Clear completed</button>
         </div>
         <ul id="task-list" class="task-list" aria-live="polite"></ul>

@@ -8,8 +8,10 @@ const totalCount = document.querySelector('#total-count');
 const completedCount = document.querySelector('#completed-count');
 const openCount = document.querySelector('#open-count');
 const clearCompletedButton = document.querySelector('#clear-completed');
+const filterButtons = document.querySelectorAll('.filter-button');
 
 let tasks = loadTasks();
+let activeFilter = 'all';
 
 function loadTasks() {
   try {
@@ -40,10 +42,39 @@ function updateCounters() {
   openCount.textContent = tasks.length - completed;
 }
 
+function getVisibleTasks() {
+  if (activeFilter === 'active') {
+    return tasks.filter((task) => !task.completed);
+  }
+
+  if (activeFilter === 'completed') {
+    return tasks.filter((task) => task.completed);
+  }
+
+  return tasks;
+}
+
+function updateEmptyState() {
+  const visibleTasks = getVisibleTasks();
+
+  if (!tasks.length) {
+    emptyState.textContent = 'No tasks yet. Add one to get started.';
+  } else if (!visibleTasks.length && activeFilter === 'active') {
+    emptyState.textContent = 'Everything is complete. Time to add a fresh task.';
+  } else if (!visibleTasks.length && activeFilter === 'completed') {
+    emptyState.textContent = 'No completed tasks yet.';
+  } else {
+    emptyState.textContent = 'No tasks yet. Add one to get started.';
+  }
+
+  emptyState.hidden = visibleTasks.length > 0 || (!tasks.length && activeFilter === 'all');
+}
+
 function renderTasks() {
   taskList.innerHTML = '';
+  const visibleTasks = getVisibleTasks();
 
-  tasks.forEach((task) => {
+  visibleTasks.forEach((task) => {
     const item = document.createElement('li');
     item.className = `task-item${task.completed ? ' is-complete' : ''}`;
     item.dataset.id = task.id;
@@ -70,8 +101,18 @@ function renderTasks() {
     taskList.append(item);
   });
 
-  emptyState.hidden = tasks.length > 0;
+  updateEmptyState();
   updateCounters();
+}
+
+function setFilter(filter) {
+  activeFilter = filter;
+
+  filterButtons.forEach((button) => {
+    button.classList.toggle('is-active', button.dataset.filter === filter);
+  });
+
+  renderTasks();
 }
 
 function addTask(text) {
@@ -110,6 +151,10 @@ clearCompletedButton.addEventListener('click', () => {
   tasks = tasks.filter((task) => !task.completed);
   saveTasks();
   renderTasks();
+});
+
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => setFilter(button.dataset.filter));
 });
 
 renderTasks();
