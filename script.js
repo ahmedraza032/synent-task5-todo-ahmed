@@ -1,18 +1,18 @@
-const STORAGE_KEY = 'northstar-tasks';
+const STORAGE_KEY = "northstar-tasks";
 
-const taskForm = document.querySelector('#task-form');
-const taskInput = document.querySelector('#task-input');
-const taskPriority = document.querySelector('#task-priority');
-const taskList = document.querySelector('#task-list');
-const emptyState = document.querySelector('#empty-state');
-const totalCount = document.querySelector('#total-count');
-const completedCount = document.querySelector('#completed-count');
-const openCount = document.querySelector('#open-count');
-const clearCompletedButton = document.querySelector('#clear-completed');
-const filterButtons = document.querySelectorAll('.filter-button');
+const taskForm = document.querySelector("#task-form");
+const taskInput = document.querySelector("#task-input");
+const taskPriority = document.querySelector("#task-priority");
+const taskList = document.querySelector("#task-list");
+const emptyState = document.querySelector("#empty-state");
+const totalCount = document.querySelector("#total-count");
+const completedCount = document.querySelector("#completed-count");
+const openCount = document.querySelector("#open-count");
+const clearCompletedButton = document.querySelector("#clear-completed");
+const filterButtons = document.querySelectorAll(".filter-button");
 
 let tasks = loadTasks();
-let activeFilter = 'all';
+let activeFilter = window.localStorage.getItem("northstar-filter") || "all";
 
 const priorityOrder = {
   high: 0,
@@ -33,6 +33,10 @@ function saveTasks() {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
 
+function savePreferences() {
+  window.localStorage.setItem("northstar-filter", activeFilter);
+}
+
 function createTask(text) {
   return {
     id: window.crypto?.randomUUID?.() || String(Date.now()),
@@ -49,7 +53,8 @@ function getSortedTasks(list) {
       return Number(firstTask.completed) - Number(secondTask.completed);
     }
 
-    const priorityDelta = priorityOrder[firstTask.priority] - priorityOrder[secondTask.priority];
+    const priorityDelta =
+      priorityOrder[firstTask.priority] - priorityOrder[secondTask.priority];
     if (priorityDelta !== 0) {
       return priorityDelta;
     }
@@ -68,11 +73,11 @@ function updateCounters() {
 function getVisibleTasks() {
   let visibleTasks = tasks;
 
-  if (activeFilter === 'active') {
+  if (activeFilter === "active") {
     visibleTasks = visibleTasks.filter((task) => !task.completed);
   }
 
-  if (activeFilter === 'completed') {
+  if (activeFilter === "completed") {
     visibleTasks = visibleTasks.filter((task) => task.completed);
   }
 
@@ -83,50 +88,52 @@ function updateEmptyState() {
   const visibleTasks = getVisibleTasks();
 
   if (!tasks.length) {
-    emptyState.textContent = 'No tasks yet. Add one to get started.';
-  } else if (!visibleTasks.length && activeFilter === 'active') {
-    emptyState.textContent = 'Everything is complete. Time to add a fresh task.';
-  } else if (!visibleTasks.length && activeFilter === 'completed') {
-    emptyState.textContent = 'No completed tasks yet.';
+    emptyState.textContent = "No tasks yet. Add one to get started.";
+  } else if (!visibleTasks.length && activeFilter === "active") {
+    emptyState.textContent =
+      "Everything is complete. Time to add a fresh task.";
+  } else if (!visibleTasks.length && activeFilter === "completed") {
+    emptyState.textContent = "No completed tasks yet.";
   } else {
-    emptyState.textContent = 'No tasks yet. Add one to get started.';
+    emptyState.textContent = "No tasks yet. Add one to get started.";
   }
 
-  emptyState.hidden = visibleTasks.length > 0 || (!tasks.length && activeFilter === 'all');
+  emptyState.hidden =
+    visibleTasks.length > 0 || (!tasks.length && activeFilter === "all");
 }
 
 function renderTasks() {
-  taskList.innerHTML = '';
+  taskList.innerHTML = "";
   const visibleTasks = getVisibleTasks();
 
   visibleTasks.forEach((task) => {
-    const item = document.createElement('li');
-    item.className = `task-item${task.completed ? ' is-complete' : ''}`;
+    const item = document.createElement("li");
+    item.className = `task-item${task.completed ? " is-complete" : ""}`;
     item.dataset.id = task.id;
 
-    const label = document.createElement('label');
-    label.className = 'task-label';
+    const label = document.createElement("label");
+    label.className = "task-label";
 
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
     checkbox.checked = task.completed;
-    checkbox.addEventListener('change', () => toggleTask(task.id));
+    checkbox.addEventListener("change", () => toggleTask(task.id));
 
-    const text = document.createElement('span');
+    const text = document.createElement("span");
     text.textContent = task.text;
 
-    const priority = document.createElement('span');
+    const priority = document.createElement("span");
     priority.className = `priority-badge priority-${task.priority}`;
     priority.textContent = `${task.priority} priority`;
 
-    const deleteButton = document.createElement('button');
-    deleteButton.type = 'button';
-    deleteButton.className = 'delete-button';
-    deleteButton.textContent = 'Delete';
-    deleteButton.addEventListener('click', () => deleteTask(task.id));
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "Delete";
+    deleteButton.addEventListener("click", () => deleteTask(task.id));
 
-    const content = document.createElement('div');
-    content.className = 'task-content';
+    const content = document.createElement("div");
+    content.className = "task-content";
     content.append(text, priority);
 
     label.append(checkbox, content);
@@ -140,9 +147,10 @@ function renderTasks() {
 
 function setFilter(filter) {
   activeFilter = filter;
+  savePreferences();
 
   filterButtons.forEach((button) => {
-    button.classList.toggle('is-active', button.dataset.filter === filter);
+    button.classList.toggle("is-active", button.dataset.filter === filter);
   });
 
   renderTasks();
@@ -155,7 +163,9 @@ function addTask(text) {
 }
 
 function toggleTask(id) {
-  tasks = tasks.map((task) => (task.id === id ? { ...task, completed: !task.completed } : task));
+  tasks = tasks.map((task) =>
+    task.id === id ? { ...task, completed: !task.completed } : task,
+  );
   saveTasks();
   renderTasks();
 }
@@ -166,7 +176,7 @@ function deleteTask(id) {
   renderTasks();
 }
 
-taskForm.addEventListener('submit', (event) => {
+taskForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const taskText = taskInput.value.trim();
 
@@ -176,19 +186,42 @@ taskForm.addEventListener('submit', (event) => {
   }
 
   addTask(taskText);
-  taskInput.value = '';
-  taskPriority.value = 'medium';
+  taskInput.value = "";
+  taskPriority.value = "medium";
   taskInput.focus();
 });
 
-clearCompletedButton.addEventListener('click', () => {
+clearCompletedButton.addEventListener("click", () => {
   tasks = tasks.filter((task) => !task.completed);
   saveTasks();
   renderTasks();
 });
 
 filterButtons.forEach((button) => {
-  button.addEventListener('click', () => setFilter(button.dataset.filter));
+  button.addEventListener("click", () => setFilter(button.dataset.filter));
+});
+
+document.addEventListener("keydown", (event) => {
+  const isTypingField = ["INPUT", "TEXTAREA", "SELECT"].includes(
+    document.activeElement?.tagName || "",
+  );
+
+  if (event.key === "/" && !isTypingField) {
+    event.preventDefault();
+    taskInput.focus();
+  }
+
+  if ((event.metaKey || event.ctrlKey) && ["1", "2", "3"].includes(event.key)) {
+    event.preventDefault();
+
+    const shortcutFilter = {
+      1: "all",
+      2: "active",
+      3: "completed",
+    }[event.key];
+
+    setFilter(shortcutFilter);
+  }
 });
 
 renderTasks();
