@@ -2,6 +2,7 @@ const STORAGE_KEY = 'northstar-tasks';
 
 const taskForm = document.querySelector('#task-form');
 const taskInput = document.querySelector('#task-input');
+const taskPriority = document.querySelector('#task-priority');
 const taskList = document.querySelector('#task-list');
 const emptyState = document.querySelector('#empty-state');
 const totalCount = document.querySelector('#total-count');
@@ -12,6 +13,12 @@ const filterButtons = document.querySelectorAll('.filter-button');
 
 let tasks = loadTasks();
 let activeFilter = 'all';
+
+const priorityOrder = {
+  high: 0,
+  medium: 1,
+  low: 2,
+};
 
 function loadTasks() {
   try {
@@ -30,9 +37,25 @@ function createTask(text) {
   return {
     id: window.crypto?.randomUUID?.() || String(Date.now()),
     text,
+    priority: taskPriority.value,
     completed: false,
     createdAt: new Date().toISOString(),
   };
+}
+
+function getSortedTasks(list) {
+  return [...list].sort((firstTask, secondTask) => {
+    if (firstTask.completed !== secondTask.completed) {
+      return Number(firstTask.completed) - Number(secondTask.completed);
+    }
+
+    const priorityDelta = priorityOrder[firstTask.priority] - priorityOrder[secondTask.priority];
+    if (priorityDelta !== 0) {
+      return priorityDelta;
+    }
+
+    return new Date(secondTask.createdAt) - new Date(firstTask.createdAt);
+  });
 }
 
 function updateCounters() {
@@ -43,15 +66,17 @@ function updateCounters() {
 }
 
 function getVisibleTasks() {
+  let visibleTasks = tasks;
+
   if (activeFilter === 'active') {
-    return tasks.filter((task) => !task.completed);
+    visibleTasks = visibleTasks.filter((task) => !task.completed);
   }
 
   if (activeFilter === 'completed') {
-    return tasks.filter((task) => task.completed);
+    visibleTasks = visibleTasks.filter((task) => task.completed);
   }
 
-  return tasks;
+  return getSortedTasks(visibleTasks);
 }
 
 function updateEmptyState() {
@@ -90,13 +115,21 @@ function renderTasks() {
     const text = document.createElement('span');
     text.textContent = task.text;
 
+    const priority = document.createElement('span');
+    priority.className = `priority-badge priority-${task.priority}`;
+    priority.textContent = `${task.priority} priority`;
+
     const deleteButton = document.createElement('button');
     deleteButton.type = 'button';
     deleteButton.className = 'delete-button';
     deleteButton.textContent = 'Delete';
     deleteButton.addEventListener('click', () => deleteTask(task.id));
 
-    label.append(checkbox, text);
+    const content = document.createElement('div');
+    content.className = 'task-content';
+    content.append(text, priority);
+
+    label.append(checkbox, content);
     item.append(label, deleteButton);
     taskList.append(item);
   });
@@ -144,6 +177,7 @@ taskForm.addEventListener('submit', (event) => {
 
   addTask(taskText);
   taskInput.value = '';
+  taskPriority.value = 'medium';
   taskInput.focus();
 });
 

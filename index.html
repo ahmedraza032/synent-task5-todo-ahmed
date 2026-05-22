@@ -20,6 +20,12 @@
         <form id="task-form" class="task-form">
           <label class="sr-only" for="task-input">Task</label>
           <input id="task-input" name="task" type="text" placeholder="Write a new task" autocomplete="off" maxlength="120" />
+          <label class="sr-only" for="task-priority">Priority</label>
+          <select id="task-priority" name="priority">
+            <option value="high">High priority</option>
+            <option value="medium" selected>Medium priority</option>
+            <option value="low">Low priority</option>
+          </select>
           <button type="submit">Add task</button>
         </form>
       </section>
